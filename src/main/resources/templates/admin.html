@@ -17,6 +17,7 @@
             min-height: 100vh;
             background-color: #f8f9fa;
         }
+
         .top-header {
             display: flex;
             justify-content: space-between;
@@ -29,6 +30,7 @@
             z-index: 1000;
             position: relative;
         }
+
         .logout-button {
             background: none;
             border: none;
@@ -39,28 +41,33 @@
             margin: 0;
             text-decoration: none;
         }
+
         .logout-button:hover {
             color: #ced4da;
         }
+
         .main-container {
             display: flex;
             flex: 1;
         }
+
         .sidebar {
             width: 220px;
             background-color: white;
             border-right: 1px solid #dee2e6;
             padding: 30px 0;
             min-height: calc(100vh - 70px);
-            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
             display: flex;
             flex-direction: column;
             align-items: stretch;
         }
+
         .nav-item {
             margin: 0;
             width: 100%;
         }
+
         .nav-link {
             color: #0d6efd;
             text-decoration: none;
@@ -77,24 +84,29 @@
             background-color: transparent;
             margin: 2px 0;
         }
+
         .nav-link:hover {
             background-color: #f8f9fa;
         }
+
         .nav-link.active {
             background-color: #0d6efd;
             color: white;
         }
+
         .content-area {
             flex: 1;
             padding: 30px;
             overflow-y: auto;
         }
+
         .section-tabs {
             display: flex;
             gap: 2px;
             margin-bottom: 0;
             position: relative;
         }
+
         .tab-button {
             background: none;
             border: 1px solid transparent;
@@ -109,20 +121,24 @@
             position: relative;
             z-index: 2;
         }
+
         .tab-button:hover {
             color: #0d6efd;
         }
+
         .tab-button.active {
             color: #495057;
             background-color: white;
             border-color: #dee2e6;
             border-bottom-color: white;
         }
+
         .tab-button:not(.active) {
             color: #0d6efd;
             border-color: transparent;
             margin-bottom: 1px;
         }
+
         .tabs-bottom-border {
             position: absolute;
             bottom: -1px;
@@ -132,6 +148,7 @@
             background-color: #dee2e6;
             z-index: 1;
         }
+
         .users-section {
             background-color: white;
             border-radius: 0 5px 5px 5px;
@@ -139,18 +156,22 @@
             border-top: none;
             margin-top: -1px;
         }
+
         .table-top-area {
             background-color: #f8f9fa;
             padding: 15px 20px;
             border-bottom: 1px solid #dee2e6;
         }
+
         .table-data-area {
             padding: 0 20px 20px 20px;
         }
+
         .users-table {
             width: 100%;
             border-collapse: collapse;
         }
+
         .users-table th {
             background-color: #f8f9fa;
             padding: 12px 15px;
@@ -158,16 +179,20 @@
             font-weight: 600;
             border-bottom: 1px solid #dee2e6;
         }
+
         .users-table td {
             padding: 12px 15px;
             border-bottom: 1px solid #dee2e6;
         }
+
         .users-table tr:last-child td {
             border-bottom: none;
         }
+
         .users-table tr:hover {
             background-color: #f8f9fa;
         }
+
         .btn-edit {
             background-color: #20c997;
             color: white;
@@ -180,11 +205,13 @@
             transition: all 0.2s;
             cursor: pointer;
         }
+
         .btn-edit:hover {
             background-color: #1ba87e;
             border-color: #1ba87e;
             color: white;
         }
+
         .btn-delete {
             background-color: #dc3545;
             color: white;
@@ -197,11 +224,13 @@
             transition: all 0.2s;
             cursor: pointer;
         }
+
         .btn-delete:hover {
             background-color: #c82333;
             border-color: #c82333;
             color: white;
         }
+
         .btn-save {
             background-color: #20c997;
             color: white;
@@ -214,37 +243,44 @@
             transition: all 0.2s;
             cursor: pointer;
         }
+
         .btn-save:hover {
             background-color: #1ba87e;
             border-color: #1ba87e;
             color: white;
         }
+
         .form-container {
             max-width: 500px;
             margin: 0 auto;
             padding-top: 5px;
         }
+
         .form-label {
             font-weight: 500;
             color: #555;
             margin-bottom: 8px;
             display: block;
         }
+
         .form-container .form-control,
         .form-container .form-select {
             max-width: 400px;
             margin: 0 auto 15px auto;
             display: block;
         }
+
         .form-container .form-check {
             margin-bottom: 10px;
             max-width: 400px;
             margin-left: auto;
             margin-right: auto;
         }
+
         .form-container .roles-section {
             margin-top: 20px;
         }
+
         .btn-create {
             background-color: #28a745;
             color: white;
@@ -255,28 +291,34 @@
             transition: all 0.3s;
             min-width: 150px;
         }
+
         .btn-create:hover {
             background-color: #218838;
             color: white;
         }
+
         .form-buttons {
             display: flex;
             justify-content: center;
             margin-top: 30px;
             padding-top: 20px;
         }
+
         .form-container .mb-3 {
             margin-bottom: 25px !important;
             text-align: center;
         }
+
         .admin-header {
             margin-bottom: 25px !important;
         }
+
         .admin-header h1 {
             font-size: 1.75rem;
             font-weight: 600;
             margin-bottom: 10px !important;
         }
+
         #notificationContainer {
             position: fixed;
             top: 80px;
@@ -284,9 +326,11 @@
             z-index: 9999;
             max-width: 350px;
         }
+
         .tab-content {
             display: none;
         }
+
         .tab-content.active {
             display: block;
         }
@@ -296,17 +340,20 @@
             max-width: 450px;
             margin: 1.75rem auto;
         }
+
         .delete-modal-container {
             padding: 25px;
             background: white;
             position: relative;
         }
+
         .delete-title {
             color: #333;
             margin-bottom: 30px;
             position: relative;
             text-align: center;
         }
+
         .delete-title-line {
             position: absolute;
             bottom: -10px;
@@ -315,12 +362,14 @@
             height: 2px;
             background-color: #dee2e6;
         }
+
         .delete-input-container,
         .delete-roles-container {
             width: 100%;
             max-width: 350px;
             margin: 0 auto 15px auto;
         }
+
         .delete-form-label {
             font-weight: 500;
             color: #555;
@@ -330,6 +379,7 @@
             width: 100%;
             font-size: 0.9rem;
         }
+
         .delete-btn-container {
             display: flex;
             justify-content: flex-end;
@@ -338,6 +388,7 @@
             padding-top: 15px;
             position: relative;
         }
+
         .delete-btn-container::before {
             content: '';
             position: absolute;
@@ -347,6 +398,7 @@
             height: 2px;
             background-color: #dee2e6;
         }
+
         .btn-close-custom {
             background-color: #6c757d;
             color: white;
@@ -363,11 +415,13 @@
             font-size: 16px;
             cursor: pointer;
         }
+
         .btn-close-custom:hover {
             background-color: #5a6268;
             color: white;
             transform: translateY(-1px);
         }
+
         .btn-delete-custom {
             background-color: #dc3545;
             color: white;
@@ -384,11 +438,13 @@
             font-size: 16px;
             cursor: pointer;
         }
+
         .btn-delete-custom:hover {
             background-color: #c82333;
             color: white;
             transform: translateY(-1px);
         }
+
         .delete-close-icon {
             position: absolute;
             top: 15px;
@@ -407,10 +463,12 @@
             background: transparent;
             z-index: 10;
         }
+
         .delete-close-icon:hover {
             color: #495057;
             transform: scale(1.1);
         }
+
         .delete-role-checkboxes {
             display: flex;
             gap: 10px;
@@ -589,7 +647,8 @@
         <div class="modal-content">
             <div class="modal-body p-0">
                 <div class="delete-modal-container">
-                    <button type="button" class="delete-close-icon" data-bs-dismiss="modal" aria-label="Close">×</button>
+                    <button type="button" class="delete-close-icon" data-bs-dismiss="modal" aria-label="Close">×
+                    </button>
 
                     <h2 class="delete-title">
                         Delete user
@@ -600,32 +659,38 @@
 
                     <div class="mb-3 delete-input-container">
                         <label class="delete-form-label">ID</label>
-                        <input type="text" id="deleteUserIdDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly disabled>
+                        <input type="text" id="deleteUserIdDisplay" class="form-control"
+                               style="text-align: center; background-color: #f8f9fa;" readonly disabled>
                     </div>
 
                     <div class="mb-3 delete-input-container">
                         <label class="delete-form-label">Username</label>
-                        <input type="text" id="deleteUsernameDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                        <input type="text" id="deleteUsernameDisplay" class="form-control"
+                               style="text-align: center; background-color: #f8f9fa;" readonly>
                     </div>
 
                     <div class="mb-3 delete-input-container">
                         <label class="delete-form-label">First name</label>
-                        <input type="text" id="deleteNameDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                        <input type="text" id="deleteNameDisplay" class="form-control"
+                               style="text-align: center; background-color: #f8f9fa;" readonly>
                     </div>
 
                     <div class="mb-3 delete-input-container">
                         <label class="delete-form-label">Age</label>
-                        <input type="number" id="deleteAgeDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                        <input type="number" id="deleteAgeDisplay" class="form-control"
+                               style="text-align: center; background-color: #f8f9fa;" readonly>
                     </div>
 
                     <div class="mb-3 delete-input-container">
                         <label class="delete-form-label">Gender</label>
-                        <input type="text" id="deleteGenderDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                        <input type="text" id="deleteGenderDisplay" class="form-control"
+                               style="text-align: center; background-color: #f8f9fa;" readonly>
                     </div>
 
                     <div class="mb-3 delete-input-container">
                         <label class="delete-form-label">Work</label>
-                        <input type="text" id="deleteWorkDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                        <input type="text" id="deleteWorkDisplay" class="form-control"
+                               style="text-align: center; background-color: #f8f9fa;" readonly>
                     </div>
 
                     <div class="mb-3 delete-roles-container">
