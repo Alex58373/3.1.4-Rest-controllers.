@@ -13,6 +13,7 @@ import ru.kata.spring.boot_security.demo.model.User;
 @RequestMapping("/user")
 public class UserController {
     Logger logger = LoggerFactory.getLogger(UserController.class);
+
     @GetMapping
     public String userPage(@AuthenticationPrincipal User currentUser, Model model) {
         logger.debug("Вошёл пользователь.");

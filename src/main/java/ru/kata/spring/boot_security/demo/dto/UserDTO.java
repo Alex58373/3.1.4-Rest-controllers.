@@ -1,4 +1,5 @@
 package ru.kata.spring.boot_security.demo.dto;
+
 import ru.kata.spring.boot_security.demo.model.User;
 
 import javax.validation.constraints.NotBlank;
@@ -10,17 +11,18 @@ public class UserDTO {
 
     @NotBlank
     @Size(min = 3, max = 50)
-        private String username;
+    private String username;
     @Size(min = 4, max = 20)
-        private String password;
-        private String name;
-        private Integer age;
-        private String gender;
-        private String work;
-        private List<Long> roleIds; // Только ID ролей
+    private String password;
+    private String name;
+    private Integer age;
+    private String gender;
+    private String work;
+    private List<Long> roleIds; // Только ID ролей
 
 
-        public UserDTO() {}
+    public UserDTO() {
+    }
 
     public UserDTO(User user) {
         this.username = user.getUsername();
@@ -35,26 +37,62 @@ public class UserDTO {
                     .collect(Collectors.toList());
         }
     }
-        // Геттеры и сеттеры
-        public String getUsername() { return username; }
-        public void setUsername(String username) { this.username = username; }
 
-        public String getPassword() { return password; }
-        public void setPassword(String password) { this.password = password; }
-
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-
-        public Integer getAge() { return age; }
-        public void setAge(Integer age) { this.age = age; }
-
-        public String getGender() { return gender; }
-        public void setGender(String gender) { this.gender = gender; }
-
-        public String getWork() { return work; }
-        public void setWork(String work) { this.work = work; }
-
-        public List<Long> getRoleIds() { return roleIds; }
-        public void setRoleIds(List<Long> roleIds) { this.roleIds = roleIds; }
+    // Геттеры и сеттеры
+    public String getUsername() {
+        return username;
     }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Integer getAge() {
+        return age;
+    }
+
+    public void setAge(Integer age) {
+        this.age = age;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public String getWork() {
+        return work;
+    }
+
+    public void setWork(String work) {
+        this.work = work;
+    }
+
+    public List<Long> getRoleIds() {
+        return roleIds;
+    }
+
+    public void setRoleIds(List<Long> roleIds) {
+        this.roleIds = roleIds;
+    }
+}
 

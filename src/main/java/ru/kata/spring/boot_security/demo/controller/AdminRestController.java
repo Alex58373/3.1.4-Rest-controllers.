@@ -42,7 +42,7 @@ public class AdminRestController {
     @GetMapping("/admin/users/{id}")
     public User getUserById(@PathVariable Integer id) {
         logger.info("Получаем пользователя по id = {}.", id);
-        return  userService.getUserById(id);
+        return userService.getUserById(id);
     }
 
     @PostMapping("/admin/users")
@@ -59,9 +59,9 @@ public class AdminRestController {
 
     @DeleteMapping("/admin/users/{id}")
     public void deleteUser(@PathVariable Integer id) {
-                User user = userService.getUserById(id);
-                logger.info("Удаляем пользователя: id={}, username={}", id, user.getUsername());
-                userService.deleteUserById(id);
+        User user = userService.getUserById(id);
+        logger.info("Удаляем пользователя: id={}, username={}", id, user.getUsername());
+        userService.deleteUserById(id);
     }
 
     @GetMapping("/admin/roles")

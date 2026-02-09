@@ -37,7 +37,7 @@ public class UserDaoImp implements UserDao {
             }
             user.setRoles(managedRoles);
         }
-        logger.info("Сохраняем нового пользователя id = {}, username = {}. ", user.getId(),  user.getUsername());
+        logger.info("Сохраняем нового пользователя id = {}, username = {}. ", user.getId(), user.getUsername());
         entityManager.persist(user);
     }
 

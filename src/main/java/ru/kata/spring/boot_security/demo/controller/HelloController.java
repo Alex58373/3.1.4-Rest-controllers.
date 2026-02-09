@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HelloController {
     Logger logger = LoggerFactory.getLogger(HelloController.class);
+
     @GetMapping("/")
     public String redirectToLogin() {
         logger.info("Вход в систему.");

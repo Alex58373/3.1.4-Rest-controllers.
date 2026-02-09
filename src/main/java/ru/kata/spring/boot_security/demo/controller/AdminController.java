@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/admin")
 public class AdminController {
     Logger logger = LoggerFactory.getLogger(AdminController.class);
+
     @GetMapping
     public String adminPage() {
         logger.debug("Админ зашел в систему.");
