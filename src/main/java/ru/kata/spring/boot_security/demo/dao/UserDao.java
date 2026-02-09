@@ -27,4 +27,5 @@ public interface UserDao {
     Role findRoleByName(String name);
 
     Set<Role> getAllRoles();
+
 }

@@ -18,18 +18,13 @@ public class SuccessUserHandler implements AuthenticationSuccessHandler {
                                         Authentication authentication) throws IOException {
         Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
 
-        boolean isAdmin = authorities.stream()
-                .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
-
-        boolean isUser = authorities.stream()
-                .anyMatch(auth -> auth.getAuthority().equals("ROLE_USER"));
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(auth -> "ROLE_ADMIN".equals(auth.getAuthority()));
 
         if (isAdmin) {
             response.sendRedirect("/admin");
-        } else if (isUser) {
-            response.sendRedirect("/user");
         } else {
-            response.sendRedirect("/");
+            response.sendRedirect("/user");
         }
     }
 }

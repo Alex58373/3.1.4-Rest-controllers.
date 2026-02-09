@@ -1,393 +1,1053 @@
-    <!DOCTYPE html>
-    <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <title>Admin Panel</title>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-        <style>
-            body {
-                margin: 0;
-                padding: 0;
-                display: flex;
-                flex-direction: column;
-                min-height: 100vh;
-                background-color: #f8f9fa;
-            }
-            .top-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 15px 30px;
-                background-color: #6c757d;
-                color: white;
-                width: 100%;
-                box-sizing: border-box;
-                z-index: 1000;
-                position: relative;
-            }
-            .logout-button {
-                background: none;
-                border: none;
-                color: #adb5bd;
-                cursor: pointer;
-                font-size: 1rem;
-                padding: 0;
-                margin: 0;
-                text-decoration: none;
-            }
-            .logout-button:hover {
-                color: #ced4da;
-            }
-            .main-container {
-                display: flex;
-                flex: 1;
-            }
-            .sidebar {
-                width: 220px;
-                background-color: white;
-                border-right: 1px solid #dee2e6;
-                padding: 30px 0;
-                min-height: calc(100vh - 70px);
-                box-shadow: 2px 0 5px rgba(0,0,0,0.05);
-                display: flex;
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .nav-item {
-                margin: 0;
-                width: 100%;
-            }
-            .nav-link {
-                color: #0d6efd;
-                text-decoration: none;
-                display: block;
-                padding: 12px 25px;
-                border-radius: 8px;
-                transition: all 0.2s;
-                font-weight: 500;
-                text-align: left;
-                font-size: 1rem;
-                border: none;
-                width: 100%;
-                box-sizing: border-box;
-                background-color: transparent;
-                margin: 2px 0;
-            }
-            .nav-link:hover {
-                background-color: #f8f9fa;
-            }
-            .nav-link.active {
-                background-color: #0d6efd;
-                color: white;
-            }
-            .content-area {
-                flex: 1;
-                padding: 30px;
-                overflow-y: auto;
-            }
-            .section-tabs {
-                display: flex;
-                gap: 2px;
-                margin-bottom: 0;
-                position: relative;
-            }
-            .tab-button {
-                background: none;
-                border: 1px solid transparent;
-                padding: 10px 20px;
-                font-size: 1.1rem;
-                font-weight: 500;
-                cursor: pointer;
-                transition: all 0.2s;
-                border-radius: 4px 4px 0 0;
-                text-decoration: none;
-                color: #495057;
-                position: relative;
-                z-index: 2;
-            }
-            .tab-button:hover {
-                color: #0d6efd;
-            }
-            .tab-button.active {
-                color: #495057;
-                background-color: white;
-                border-color: #dee2e6;
-                border-bottom-color: white;
-            }
-            .tab-button:not(.active) {
-                color: #0d6efd;
-                border-color: transparent;
-                margin-bottom: 1px;
-            }
-            .tabs-bottom-border {
-                position: absolute;
-                bottom: -1px;
-                left: 0;
-                width: 100%;
-                height: 1px;
-                background-color: #dee2e6;
-                z-index: 1;
-            }
-            .users-section {
-                background-color: white;
-                border-radius: 0 5px 5px 5px;
-                border: 1px solid #dee2e6;
-                border-top: none;
-            }
-            .table-top-area {
-                background-color: #f8f9fa;
-                padding: 15px 20px 10px 20px;
-                border-bottom: 1px solid #dee2e6;
-            }
-            .table-data-area {
-                padding: 0 20px 20px 20px;
-            }
-            .users-table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-            .users-table th {
-                background-color: white;
-                padding: 12px 15px;
-                text-align: left;
-                font-weight: 600;
-                border-bottom: 1px solid white;
-            }
-            .users-table td {
-                padding: 12px 15px;
-                border-bottom: 1px solid #dee2e6;
-            }
-            .users-table tr:last-child td {
-                border-bottom: none;
-            }
-            .users-table tr:hover {
-                background-color: #f8f9fa;
-            }
-            .role-text:not(:last-child)::after {
-                content: ", ";
-            }
-            .btn-edit {
-                background-color: #20c997;
-                color: white;
-                border: 1px solid #20c997;
-                padding: 3px 10px;
-                font-size: 0.85rem;
-                border-radius: 4px;
-                text-decoration: none;
-                display: inline-block;
-                transition: all 0.2s;
-            }
-            .btn-edit:hover {
-                background-color: #1ba87e;
-                border-color: #1ba87e;
-                color: white;
-            }
-            .btn-delete {
-                background-color: #dc3545;
-                color: white;
-                border: 1px solid #dc3545;
-                padding: 3px 10px;
-                font-size: 0.85rem;
-                border-radius: 4px;
-                text-decoration: none;
-                display: inline-block;
-                transition: all 0.2s;
-                cursor: pointer;
-            }
-            .btn-delete:hover {
-                background-color: #c82333;
-                border-color: #c82333;
-                color: white;
-            }
-            .user-profile {
-                background-color: white;
-                padding: 30px;
-                border-radius: 5px;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-                border: 1px solid #dee2e6;
-            }
-            .profile-info {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-                gap: 20px;
-            }
-            .tab-content {
-                display: none;
-            }
-            .tab-content.active {
-                display: block;
-            }
-        </style>
-    </head>
-    <body>
-    <div class="top-header">
-        <div class="text-white">
-            <span th:text="${currentUser.username} ?: 'user'"></span> with roles:
-            <th:block th:each="role, stat : ${currentUser.roles}">
-                <span th:text="${role.name.replace('ROLE_', '')}"></span>
-                <span th:if="${not stat.last}"> </span>
-            </th:block>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Panel</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: #6c757d;
+            color: white;
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 1000;
+            position: relative;
+        }
+        .logout-button {
+            background: none;
+            border: none;
+            color: #adb5bd;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0;
+            margin: 0;
+            text-decoration: none;
+        }
+        .logout-button:hover {
+            color: #ced4da;
+        }
+        .main-container {
+            display: flex;
+            flex: 1;
+        }
+        .sidebar {
+            width: 220px;
+            background-color: white;
+            border-right: 1px solid #dee2e6;
+            padding: 30px 0;
+            min-height: calc(100vh - 70px);
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .nav-item {
+            margin: 0;
+            width: 100%;
+        }
+        .nav-link {
+            color: #0d6efd;
+            text-decoration: none;
+            display: block;
+            padding: 12px 25px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-weight: 500;
+            text-align: left;
+            font-size: 1rem;
+            border: none;
+            width: 100%;
+            box-sizing: border-box;
+            background-color: transparent;
+            margin: 2px 0;
+        }
+        .nav-link:hover {
+            background-color: #f8f9fa;
+        }
+        .nav-link.active {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        .section-tabs {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 0;
+            position: relative;
+        }
+        .tab-button {
+            background: none;
+            border: 1px solid transparent;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 4px 4px 0 0;
+            text-decoration: none;
+            color: #495057;
+            position: relative;
+            z-index: 2;
+        }
+        .tab-button:hover {
+            color: #0d6efd;
+        }
+        .tab-button.active {
+            color: #495057;
+            background-color: white;
+            border-color: #dee2e6;
+            border-bottom-color: white;
+        }
+        .tab-button:not(.active) {
+            color: #0d6efd;
+            border-color: transparent;
+            margin-bottom: 1px;
+        }
+        .tabs-bottom-border {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background-color: #dee2e6;
+            z-index: 1;
+        }
+        .users-section {
+            background-color: white;
+            border-radius: 0 5px 5px 5px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            margin-top: -1px;
+        }
+        .table-top-area {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .table-data-area {
+            padding: 0 20px 20px 20px;
+        }
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .users-table th {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .users-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .users-table tr:last-child td {
+            border-bottom: none;
+        }
+        .users-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        .role-text:not(:last-child)::after {
+            content: ", ";
+        }
+        .btn-edit {
+            background-color: #20c997;
+            color: white;
+            border: 1px solid #20c997;
+            padding: 5px 12px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-edit:hover {
+            background-color: #1ba87e;
+            border-color: #1ba87e;
+            color: white;
+        }
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+            border: 1px solid #dc3545;
+            padding: 5px 12px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-delete:hover {
+            background-color: #c82333;
+            border-color: #c82333;
+            color: white;
+        }
+        .form-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding-top: 5px;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+        }
+        .form-container .form-control,
+        .form-container .form-select {
+            max-width: 400px;
+            margin: 0 auto 15px auto;
+            display: block;
+        }
+        .form-container .form-check {
+            margin-bottom: 10px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .form-container .roles-section {
+            margin-top: 20px;
+        }
+        .btn-create {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            font-weight: 500;
+            transition: all 0.3s;
+            min-width: 150px;
+        }
+        .btn-create:hover {
+            background-color: #218838;
+            color: white;
+        }
+        .form-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            padding-top: 20px;
+        }
+        .form-container .mb-3 {
+            margin-bottom: 25px !important;
+            text-align: center;
+        }
+        .admin-header {
+            margin-bottom: 25px !important;
+        }
+        .admin-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 10px !important;
+        }
+        #notificationContainer {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            z-index: 9999;
+            max-width: 350px;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* Стили для модального окна удаления */
+        .delete-modal-container {
+            max-width: 600px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            position: relative;
+            margin: 0 auto;
+        }
+        .delete-title {
+            color: #333;
+            margin-bottom: 30px;
+            position: relative;
+            text-align: center;
+        }
+        .delete-title-line {
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #dee2e6;
+        }
+        .delete-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            color: #856404;
+            font-weight: 500;
+        }
+        .delete-input-container {
+            width: 60%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .delete-form-label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 5px;
+            text-align: center;
+            display: block;
+            width: 100%;
+        }
+        .delete-btn-container {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            position: relative;
+        }
+        .delete-btn-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #dee2e6;
+        }
+        .btn-close-custom {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 500;
+            min-width: 90px;
+            transition: all 0.3s;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .btn-close-custom:hover {
+            background-color: #5a6268;
+            color: white;
+            transform: translateY(-1px);
+        }
+        .btn-delete-custom {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 500;
+            min-width: 90px;
+            transition: all 0.3s;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .btn-delete-custom:hover {
+            background-color: #c82333;
+            color: white;
+            transform: translateY(-1px);
+        }
+        .delete-close-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 28px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            background: transparent;
+            z-index: 10;
+        }
+        .delete-close-icon:hover {
+            color: #495057;
+            transform: scale(1.1);
+        }
+        .delete-role-checkboxes {
+            display: flex;
+            gap: 20px;
+            margin-top: 5px;
+            justify-content: center;
+            width: 100%;
+        }
+        .delete-roles-container {
+            width: 60%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #deleteUserModal .modal-content {
+            border: none;
+            box-shadow: none;
+            background: transparent;
+        }
+        #deleteUserModal .modal-content {
+            border: none;
+            box-shadow: none;
+            background: transparent;
+        }
+
+        /* ДОБАВИТЬ ЭТИ СТИЛИ СЮДА */
+        #deleteUserModal .modal-dialog {
+            max-width: 450px; /* Уменьшили максимальную ширину */
+            margin: 1.75rem auto;
+        }
+
+        #deleteUserModal .modal-content {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .delete-modal-container {
+            padding: 25px;
+            background: white;
+            position: relative;
+        }
+
+        .delete-input-container,
+        .delete-roles-container {
+            width: 100%; /* Уменьшили ширину контейнеров */
+            max-width: 350px; /* Ограничили максимальную ширину */
+            margin: 0 auto 15px auto;
+        }
+
+        .delete-btn-container {
+            padding-top: 15px;
+            margin-top: 20px;
+        }
+
+        .delete-role-checkboxes {
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .delete-form-label {
+            font-size: 0.9rem;
+        }
+
+        .delete-warning {
+            padding: 10px 15px;
+            margin: 15px 0;
+            font-size: 0.95rem;
+        }
+        }
+    </style>
+</head>
+<body>
+<div class="top-header">
+    <div class="text-white" id="currentUserInfo">
+        <!-- Информация загрузится через JS -->
+    </div>
+    <div>
+        <form th:action="@{/logout}" method="post" class="d-inline">
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    </div>
+</div>
+
+<div class="main-container">
+    <!-- Боковое меню -->
+    <div class="sidebar">
+        <div class="nav-item">
+            <a href="/admin" class="nav-link active">Admin</a>
         </div>
-        <div>
-            <form th:action="@{/logout}" method="post" class="d-inline">
-                <button type="submit" class="logout-button">Logout</button>
-            </form>
+        <div class="nav-item">
+            <a href="/user" class="nav-link">User</a>
         </div>
     </div>
 
-    <div class="main-container">
-        <div class="sidebar">
-            <div class="nav-item">
-                <a th:href="@{/admin}"
-                   class="nav-link"
-                   th:classappend="${#httpServletRequest.requestURI == '/admin' ? 'active' : ''}">Admin</a>
-            </div>
-            <div class="nav-item">
-                <a th:href="@{/user}"
-                   class="nav-link"
-                   th:classappend="${#httpServletRequest.requestURI == '/user' ? 'active' : ''}">User</a>
+    <!-- Основной контент -->
+    <div class="content-area">
+        <div class="admin-header">
+            <h1>Admin panel</h1>
+        </div>
+
+        <!-- Вкладки -->
+        <div class="section-tabs">
+            <button class="tab-button active" onclick="app.showTab('users-table')">Users table</button>
+            <button class="tab-button" onclick="app.showTab('new-user')">New User</button>
+            <div class="tabs-bottom-border"></div>
+        </div>
+
+        <!-- Контейнер для уведомлений -->
+        <div id="notificationContainer"></div>
+
+        <!-- Таблица пользователей (вкладка 1) -->
+        <div id="users-table" class="tab-content active">
+            <div class="users-section">
+                <div class="table-top-area">
+                    <h3 class="h5 mb-0">All users</h3>
+                </div>
+                <div class="table-data-area">
+                    <div class="table-responsive">
+                        <table class="users-table" id="usersTable">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Work</th>
+                                <th>Role</th>
+                                <th>Edit</th>
+                                <th>Delete</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <!-- Данные загрузятся через JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="content-area">
-            <div th:if="${#httpServletRequest.requestURI == '/admin' or #httpServletRequest.requestURI.startsWith('/admin/')}">
-                <div th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}">
-                    <div class="mb-4">
-                        <h1 class="h2 mb-3">Admin panel</h1>
-                    </div>
-
-                    <div class="section-tabs">
-                        <button class="tab-button active" id="usersTabButton" data-tab="usersTab">Users table</button>
-                        <a th:href="@{/admin/add-new-user}" class="tab-button">New User</a>
-                        <div class="tabs-bottom-border"></div>
-                    </div>
-
-                    <div class="tab-content active" id="usersTab">
-                        <div class="users-section">
-                            <div class="table-top-area">
-                                <h3 class="h5 mb-0">All users</h3>
-                            </div>
-                            <div class="table-data-area">
-                                <table class="users-table">
-                                    <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Username</th>
-                                        <th>Name</th>
-                                        <th>Age</th>
-                                        <th>Gender</th>
-                                        <th>Work</th>
-                                        <th>Role</th>
-                                        <th>Edit</th>
-                                        <th>Delete</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    <tr th:each="user : ${users}">
-                                        <td th:text="${user.id}"></td>
-                                        <td th:text="${user.username}"></td>
-                                        <td th:text="${user.name}"></td>
-                                        <td th:text="${user.age}"></td>
-                                        <td th:text="${user.gender}"></td>
-                                        <td th:text="${user.work}"></td>
-                                        <td>
-                                            <th:block th:each="role, stat : ${user.roles}">
-                                                <span class="role-text" th:text="${role.name.replace('ROLE_', '')}"></span>
-                                            </th:block>
-                                        </td>
-                                        <td><a th:href="@{'/admin/edit/' + ${user.id}}" class="btn-edit">Edit</a></td>
-                                        <td><a th:href="@{'/admin/delete/' + ${user.id}}" class="btn-delete">Delete</a></td>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div th:unless="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}">
-                        <div class="mb-4">
-                            <h1 class="h2 mb-3">Access Denied</h1>
-                        </div>
-                        <div class="users-section">
-                            <p>You don't have permission to access the admin panel.</p>
-                            <a th:href="@{/user}" class="btn btn-primary">Go to User Profile</a>
-                        </div>
-                    </div>
+        <!-- Форма создания пользователя (вкладка 2) -->
+        <div id="new-user" class="tab-content">
+            <div class="users-section">
+                <div class="table-top-area">
+                    <h3 class="h5 mb-0">Add new user</h3>
                 </div>
-
-                <div th:if="${#httpServletRequest.requestURI == '/user' or #httpServletRequest.requestURI.startsWith('/user/')}">
-                    <div class="mb-4">
-                        <h1 class="h2 mb-3">User Profile</h1>
-                        <p>Current user: <span th:text="${currentUser.username}"></span></p>
-                    </div>
-                    <div class="user-profile">
-                        <div class="profile-info">
-                            <div>
-                                <div class="fw-semibold text-secondary mb-1">ID</div>
-                                <div th:text="${currentUser.id}"></div>
+                <div class="table-data-area">
+                    <div class="form-container">
+                        <form id="createUserForm" onsubmit="app.createUser(event)">
+                            <div class="mb-3">
+                                <label class="form-label">Username:</label>
+                                <input type="text" name="username" class="form-control" required/>
                             </div>
-                            <div>
-                                <div class="fw-semibold text-secondary mb-1">Username</div>
-                                <div th:text="${currentUser.username}"></div>
+                            <div class="mb-3">
+                                <label class="form-label">Password:</label>
+                                <input type="password" name="password" class="form-control" required/>
                             </div>
-                            <div>
-                                <div class="fw-semibold text-secondary mb-1">Name</div>
-                                <div th:text="${currentUser.name} ?: 'Not specified'"></div>
+                            <div class="mb-3">
+                                <label class="form-label">First name:</label>
+                                <input type="text" name="name" class="form-control"/>
                             </div>
-                            <div>
-                                <div class="fw-semibold text-secondary mb-1">Age</div>
-                                <div th:text="${currentUser.age} ?: 'Not specified'"></div>
+                            <div class="mb-3">
+                                <label class="form-label">Age:</label>
+                                <input type="number" name="age" class="form-control"/>
                             </div>
-                            <div>
-                                <div class="fw-semibold text-secondary mb-1">Gender</div>
-                                <div th:text="${currentUser.gender} ?: 'Not specified'"></div>
+                            <div class="mb-3">
+                                <label class="form-label">Gender:</label>
+                                <select name="gender" class="form-select">
+                                    <option value="">Select gender</option>
+                                    <option value="Men">Men</option>
+                                    <option value="Women">Women</option>
+                                </select>
                             </div>
-                            <div>
-                                <div class="fw-semibold text-secondary mb-1">Work</div>
-                                <div th:text="${currentUser.work} ?: 'Not specified'"></div>
+                            <div class="mb-3">
+                                <label class="form-label">Work:</label>
+                                <input type="text" name="work" class="form-control"/>
                             </div>
-                            <div>
-                                <div class="fw-semibold text-secondary mb-1">Roles</div>
-                                <div>
-                                    <th:block th:each="role, stat : ${currentUser.roles}">
-                                        <span th:text="${role.name.replace('ROLE_', '')}"></span>
-                                        <span th:if="${not stat.last}">, </span>
-                                    </th:block>
+                            <div class="mb-3 roles-section">
+                                <label class="form-label">Roles:</label>
+                                <div id="createRolesContainer">
+                                    <!-- Роли загрузятся через JS -->
                                 </div>
                             </div>
-                        </div>
-                        <div class="mt-4">
-                            <a th:href="@{'/user/edit/' + ${currentUser.id}}" class="btn btn-primary">Edit Profile</a>
-                        </div>
-                        <div class="mt-3">
-                            <a th:href="@{/admin}" class="btn btn-secondary">Back to Admin Panel</a>
-                        </div>
+                            <div class="form-buttons">
+                                <button type="submit" class="btn btn-create">Add new user</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+</div>
 
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const tabButtons = document.querySelectorAll('.tab-button');
-                const tabContents = document.querySelectorAll('.tab-content');
-                function switchTab(tabId) {
-                    tabContents.forEach(content => content.classList.remove('active'));
-                    tabButtons.forEach(button => button.classList.remove('active'));
-                    document.getElementById(tabId).classList.add('active');
-                    const activeButton = document.querySelector(`[data-tab="${tabId}"]`);
-                    if (activeButton) activeButton.classList.add('active');
-                }
-                tabButtons.forEach(button => {
-                    button.addEventListener('click', function() {
-                        if (this.hasAttribute('data-tab')) {
-                            switchTab(this.getAttribute('data-tab'));
-                        }
-                    });
-                });
-                switchTab('usersTab');
+<!-- Модальное окно редактирования пользователя -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Редактировать пользователя</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editUserForm">
+                <input type="hidden" id="editUserId" name="id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Username *</label>
+                        <input type="text" id="editUsername" name="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="editPassword" name="password" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">First name</label>
+                        <input type="text" id="editName" name="name" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" id="editAge" name="age" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Gender</label>
+                        <select id="editGender" name="gender" class="form-select">
+                            <option value="">Select gender</option>
+                            <option value="Men">Men</option>
+                            <option value="Women">Women</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Work</label>
+                        <input type="text" id="editWork" name="work" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Roles</label>
+                        <div id="editRolesContainer">
+                            <!-- Чекбоксы загрузятся через JS -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления пользователя -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <div class="delete-modal-container">
+                    <button type="button" class="delete-close-icon" data-bs-dismiss="modal" aria-label="Close">
+                        ×
+                    </button>
+
+                    <h2 class="delete-title">
+                        Delete user
+                        <div class="delete-title-line"></div>
+                    </h2>
+
+                    <input type="hidden" id="deleteUserId">
+
+                    <div class="mb-3 delete-input-container">
+                        <label class="delete-form-label">ID</label>
+                        <input type="text" id="deleteUserIdDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly disabled>
+                    </div>
+
+                    <div class="mb-3 delete-input-container">
+                        <label class="delete-form-label">Username</label>
+                        <input type="text" id="deleteUsernameDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                    </div>
+
+                    <div class="mb-3 delete-input-container">
+                        <label class="delete-form-label">First name</label>
+                        <input type="text" id="deleteNameDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                    </div>
+
+                    <div class="mb-3 delete-input-container">
+                        <label class="delete-form-label">Age</label>
+                        <input type="number" id="deleteAgeDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                    </div>
+
+                    <div class="mb-3 delete-input-container">
+                        <label class="delete-form-label">Gender</label>
+                        <input type="text" id="deleteGenderDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                    </div>
+
+                    <div class="mb-3 delete-input-container">
+                        <label class="delete-form-label">Work</label>
+                        <input type="text" id="deleteWorkDisplay" class="form-control" style="text-align: center; background-color: #f8f9fa;" readonly>
+                    </div>
+
+                    <div class="mb-3 delete-roles-container">
+                        <label class="delete-form-label">Role</label>
+                        <div id="deleteRolesDisplay" class="delete-role-checkboxes">
+                            <!-- Роли будут загружены через JS -->
+                        </div>
+                    </div>
+
+                    <div class="delete-btn-container">
+                        <button type="button" class="btn-close-custom" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn-delete-custom" id="confirmDeleteBtn">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Подключаем библиотеки -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Наш JavaScript -->
+<script src="/js/main.js"></script>
+
+<script>
+    // Дополнительные функции для работы с вкладками
+    class AdminSPA extends UserManagementSPA {
+        constructor() {
+            super();
+            this.isCreatingUser = false; // Флаг для отслеживания создания пользователя
+        }
+
+        // Показать определенную вкладку
+        showTab(tabId) {
+            // Скрыть все вкладки
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
             });
-        </script>
-    </body>
-    </html>
+
+            // Показать выбранную вкладку
+            const tab = document.getElementById(tabId);
+            if (tab) {
+                tab.classList.add('active');
+            }
+
+            // Обновить активные кнопки вкладок
+            document.querySelectorAll('.tab-button').forEach(button => {
+                if (button.getAttribute('onclick')?.includes(tabId)) {
+                    button.classList.add('active');
+                    button.style.color = '#495057';
+                    button.style.backgroundColor = 'white';
+                    button.style.borderColor = '#dee2e6';
+                    button.style.borderBottomColor = 'white';
+                } else {
+                    button.classList.remove('active');
+                    button.style.color = '#0d6efd';
+                    button.style.borderColor = 'transparent';
+                }
+            });
+
+            // Если перешли на вкладку с таблицей, обновить данные
+            if (tabId === 'users-table') {
+                this.loadUsers();
+            }
+
+            // Если перешли на вкладку создания пользователя, обновить роли
+            if (tabId === 'new-user') {
+                this.renderRoleCheckboxes('createRolesContainer', []);
+                // Сбрасываем форму при переходе на вкладку
+                document.getElementById('createUserForm')?.reset();
+            }
+        }
+
+        // Переопределяем создание пользователя для работы с новой формой
+        async createUser(event) {
+            event.preventDefault();
+
+            // Проверяем, не выполняется ли уже создание
+            if (this.isCreatingUser) {
+                console.log('Создание пользователя уже выполняется');
+                return;
+            }
+
+            const form = event.target;
+            const submitButton = form.querySelector('button[type="submit"]');
+
+            // Блокируем кнопку и устанавливаем флаг
+            this.isCreatingUser = true;
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = 'Creating...';
+                submitButton.classList.add('disabled');
+            }
+
+            const formData = new FormData(form);
+            const selectedRoles = Array.from(
+                document.querySelectorAll('#createRolesContainer input[name="selectedRoles"]:checked')
+            ).map(cb => parseInt(cb.value));
+
+            const userData = {
+                username: formData.get('username'),
+                password: formData.get('password'),
+                name: formData.get('name'),
+                age: formData.get('age') ? parseInt(formData.get('age')) : null,
+                gender: formData.get('gender'),
+                work: formData.get('work'),
+                roleIds: selectedRoles
+            };
+
+            try {
+                const response = await fetch(`${this.apiBaseUrl}/admin/users`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(userData)
+                });
+
+                if (response.ok) {
+                    // Очистить форму
+                    form.reset();
+                    // Сбросить чекбоксы ролей
+                    this.renderRoleCheckboxes('createRolesContainer', []);
+
+                    // Показать уведомление
+                    this.showNotification('Пользователь успешно создан!', 'success');
+
+                    // Перейти на вкладку с таблицей
+                    this.showTab('users-table');
+
+                    // Обновить таблицу
+                    await this.loadUsers();
+                } else {
+                    const error = await response.text();
+                    this.showNotification(`Ошибка: ${error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error creating user:', error);
+                this.showNotification('Ошибка при создании пользователя: ' + error.message, 'error');
+            } finally {
+                // Всегда разблокируем кнопку и сбрасываем флаг
+                this.isCreatingUser = false;
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Add new user';
+                    submitButton.classList.remove('disabled');
+                }
+            }
+        }
+
+        // Показать модальное окно удаления с новым дизайном
+        async showDeleteModal(userId) {
+            try {
+                const response = await fetch(`${this.apiBaseUrl}/admin/users/${userId}`, {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const user = await response.json();
+
+                    // Заполняем форму данными пользователя
+                    document.getElementById('deleteUserIdDisplay').value = user.id;
+                    document.getElementById('deleteUsernameDisplay').value = user.username;
+                    document.getElementById('deleteNameDisplay').value = user.name || '';
+                    document.getElementById('deleteAgeDisplay').value = user.age || '';
+                    document.getElementById('deleteGenderDisplay').value = user.gender || '';
+                    document.getElementById('deleteWorkDisplay').value = user.work || '';
+
+                    // Сохраняем ID для удаления
+                    document.getElementById('deleteUserId').value = user.id;
+
+                    // Рендерим роли
+                    this.renderDeleteRoles(user.roles);
+
+                    // Показываем модальное окно
+                    const modal = new bootstrap.Modal(document.getElementById('deleteUserModal'));
+                    modal.show();
+                }
+            } catch (error) {
+                console.error('Error loading user for delete:', error);
+                this.showNotification('Ошибка при загрузке данных пользователя', 'error');
+            }
+        }
+
+        // Рендеринг ролей для модального окна удаления
+        renderDeleteRoles(roles) {
+            const container = document.getElementById('deleteRolesDisplay');
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            roles.forEach(role => {
+                const div = document.createElement('div');
+                div.className = 'form-check';
+                div.innerHTML = `
+                    <input class="form-check-input" type="checkbox"
+                           id="delete_role_${role.id}"
+                           checked disabled
+                           style="cursor: default;">
+                    <label class="form-check-label" for="delete_role_${role.id}"
+                           style="cursor: default;">
+                        ${role.name.replace('ROLE_', '')}
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Удалить пользователя
+        async deleteUser() {
+            const userId = document.getElementById('deleteUserId').value;
+            const deleteButton = document.getElementById('confirmDeleteBtn');
+
+            // Блокируем кнопку удаления
+            if (deleteButton) {
+                deleteButton.disabled = true;
+                deleteButton.textContent = 'Deleting...';
+            }
+
+            try {
+                const response = await fetch(`${this.apiBaseUrl}/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    // Закрываем модальное окно
+                    bootstrap.Modal.getInstance(document.getElementById('deleteUserModal')).hide();
+
+                    // Обновляем таблицу
+                    await this.loadUsers();
+
+                    // Показываем уведомление
+                    this.showNotification('Пользователь успешно удален!', 'success');
+                } else {
+                    const error = await response.text();
+                    this.showNotification(`Ошибка: ${error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                this.showNotification('Ошибка при удалении пользователя: ' + error.message, 'error');
+            } finally {
+                // Разблокируем кнопку
+                if (deleteButton) {
+                    deleteButton.disabled = false;
+                    deleteButton.textContent = 'Delete';
+                }
+            }
+        }
+
+        // Обновить пользователя
+        async updateUser(event) {
+            event.preventDefault();
+
+            const form = event.target;
+            const submitButton = form.querySelector('button[type="submit"]');
+
+            // Блокируем кнопку
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = 'Saving...';
+            }
+
+            const userId = document.getElementById('editUserId').value;
+            const formData = new FormData(form);
+            const selectedRoles = Array.from(
+                document.querySelectorAll('#editRolesContainer input[name="selectedRoles"]:checked')
+            ).map(cb => parseInt(cb.value));
+
+            const userData = {
+                username: formData.get('username'),
+                password: formData.get('password') || null,
+                name: formData.get('name'),
+                age: formData.get('age') ? parseInt(formData.get('age')) : null,
+                gender: formData.get('gender'),
+                work: formData.get('work'),
+                roleIds: selectedRoles
+            };
+
+            try {
+                const response = await fetch(`${this.apiBaseUrl}/admin/users/${userId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(userData)
+                });
+
+                if (response.ok) {
+                    // Закрываем модальное окно
+                    bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
+
+                    // Обновляем таблицу
+                    await this.loadUsers();
+
+                    // Показываем уведомление
+                    this.showNotification('Пользователь успешно обновлен!', 'success');
+                } else {
+                    const error = await response.text();
+                    this.showNotification(`Ошибка: ${error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error updating user:', error);
+                this.showNotification('Ошибка при обновлении пользователя: ' + error.message, 'error');
+            } finally {
+                // Разблокируем кнопку
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Сохранить';
+                }
+            }
+        }
+
+        // Настройка обработчиков событий
+        setupEventListeners() {
+            super.setupEventListeners();
+
+            // Добавляем обработчик для предотвращения двойного клика
+            document.getElementById('createUserForm')?.addEventListener('submit', (e) => {
+                this.createUser(e);
+            });
+
+            // Редактирование пользователя
+            document.getElementById('editUserForm')?.addEventListener('submit', (e) => {
+                this.updateUser(e);
+            });
+
+            // Удаление пользователя
+            document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
+                this.deleteUser();
+            });
+        }
+    }
+
+    // Инициализация приложения
+    const app = new AdminSPA();
+
+    // Экспортируем для глобального доступа
+    window.app = app;
+</script>
+</body>
+</html>

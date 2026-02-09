@@ -3,6 +3,8 @@ package ru.kata.spring.boot_security.demo.model;
 import org.springframework.security.core.GrantedAuthority;
 
 import javax.persistence.*;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 import java.util.Objects;
 
 @Entity
@@ -14,6 +16,8 @@ public class Role implements GrantedAuthority {
     private Integer id;
 
     @Column(name = "name", unique = true, nullable = false)
+    @NotBlank(message = "Role name is required")
+    @Size(max = 50, message = "Role name must be less than 50 characters")
     private String name;
 
     public Role() {
@@ -36,7 +40,7 @@ public class Role implements GrantedAuthority {
     }
 
     public void setName(String name) {
-        this.name = name;
+        this.name = name != null ? name.trim() : null;
     }
 
     @Override
@@ -46,6 +50,9 @@ public class Role implements GrantedAuthority {
 
     @Override
     public String toString() {
+        if (name == null) {
+            return "";
+        }
         return name.startsWith("ROLE_") ? name.substring(5) : name;
     }
 
@@ -60,5 +67,19 @@ public class Role implements GrantedAuthority {
     @Override
     public int hashCode() {
         return Objects.hash(name);
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void validate() {
+        if (name != null) {
+            name = name.trim();
+            if (name.isEmpty()) {
+                throw new IllegalArgumentException("Role name cannot be empty");
+            }
+            if (!name.startsWith("ROLE_")) {
+                name = "ROLE_" + name;
+            }
+        }
     }
 }

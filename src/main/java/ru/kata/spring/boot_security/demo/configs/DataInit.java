@@ -8,9 +8,7 @@ import ru.kata.spring.boot_security.demo.dao.UserDao;
 import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
 
-import javax.transaction.Transactional;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Component
@@ -26,83 +24,109 @@ public class DataInit implements CommandLineRunner {
     }
 
     @Override
-    @Transactional
     public void run(String... args) {
         System.out.println("=== CHECKING INITIAL DATA ===");
 
+        try {
+            // Создаем роли, если их нет
+            createRoles();
 
-        List<Role> existingRoles = userDao.listRoles();
+            // Создаем пользователей, если их нет
+            createUsers();
 
-
-        Role roleUser = userDao.findRoleByName("ROLE_USER");
-        Role roleAdmin = userDao.findRoleByName("ROLE_ADMIN");
-
-        if (roleUser == null) {
-            System.out.println("Creating ROLE_USER...");
-            roleUser = new Role("ROLE_USER");
-            userDao.addRole(roleUser);
-        } else {
-            System.out.println("ROLE_USER already exists");
+            System.out.println("=== INITIAL DATA CHECK COMPLETE ===");
+        } catch (Exception e) {
+            System.err.println("Error during data initialization: " + e.getMessage());
+            e.printStackTrace();
         }
+    }
 
-        if (roleAdmin == null) {
-            System.out.println("Creating ROLE_ADMIN...");
-            roleAdmin = new Role("ROLE_ADMIN");
-            userDao.addRole(roleAdmin);
-        } else {
-            System.out.println("ROLE_ADMIN already exists");
+    private void createRoles() {
+        try {
+            Role roleUser = userDao.findRoleByName("ROLE_USER");
+            if (roleUser == null) {
+                System.out.println("Creating ROLE_USER...");
+                roleUser = new Role("ROLE_USER");
+                userDao.addRole(roleUser);
+                System.out.println("ROLE_USER created successfully");
+            } else {
+                System.out.println("ROLE_USER already exists");
+            }
+
+            Role roleAdmin = userDao.findRoleByName("ROLE_ADMIN");
+            if (roleAdmin == null) {
+                System.out.println("Creating ROLE_ADMIN...");
+                roleAdmin = new Role("ROLE_ADMIN");
+                userDao.addRole(roleAdmin);
+                System.out.println("ROLE_ADMIN created successfully");
+            } else {
+                System.out.println("ROLE_ADMIN already exists");
+            }
+        } catch (Exception e) {
+            System.err.println("Error creating roles: " + e.getMessage());
         }
+    }
 
+    private void createUsers() {
+        try {
+            // Создаем обычного пользователя
+            if (userDao.findByUsername("user") == null) {
+                System.out.println("Creating user 'user'...");
 
-        Role savedRoleUser = userDao.findRoleByName("ROLE_USER");
-        Role savedRoleAdmin = userDao.findRoleByName("ROLE_ADMIN");
+                Role roleUser = userDao.findRoleByName("ROLE_USER");
+                if (roleUser == null) {
+                    throw new RuntimeException("ROLE_USER not found");
+                }
 
+                User user = new User();
+                user.setUsername("user");
+                user.setPassword(passwordEncoder.encode("user"));
+                user.setName("Иван");
+                user.setAge(25);
+                user.setGender("Мужской");
+                user.setWork("Программист");
 
-        List<User> existingUsers = userDao.listUsers();
+                Set<Role> userRoles = new HashSet<>();
+                userRoles.add(roleUser);
+                user.setRoles(userRoles);
 
+                userDao.addUser(user);
+                System.out.println("User 'user' created successfully");
+            } else {
+                System.out.println("User 'user' already exists");
+            }
 
-        if (userDao.findByUsername("user") == null) {
-            System.out.println("Creating user 'user'...");
-            Set<Role> userRoles = new HashSet<>();
-            userRoles.add(savedRoleUser);
+            // Создаем администратора
+            if (userDao.findByUsername("admin") == null) {
+                System.out.println("Creating user 'admin'...");
 
-            User user = new User();
-            user.setUsername("user");
-            user.setPassword(passwordEncoder.encode("user"));
-            user.setName("Иван");
-            user.setAge(25);
-            user.setGender("Мужской");
-            user.setWork("Программист");
-            user.setRoles(userRoles);
+                Role roleUser = userDao.findRoleByName("ROLE_USER");
+                Role roleAdmin = userDao.findRoleByName("ROLE_ADMIN");
 
-            userDao.addUser(user);
-            System.out.println("User 'user' created");
-        } else {
-            System.out.println("User 'user' already exists");
+                if (roleUser == null || roleAdmin == null) {
+                    throw new RuntimeException("Required roles not found");
+                }
+
+                User admin = new User();
+                admin.setUsername("admin");
+                admin.setPassword(passwordEncoder.encode("admin"));
+                admin.setName("Анна");
+                admin.setAge(30);
+                admin.setGender("Женский");
+                admin.setWork("Менеджер");
+
+                Set<Role> adminRoles = new HashSet<>();
+                adminRoles.add(roleUser);
+                adminRoles.add(roleAdmin);
+                admin.setRoles(adminRoles);
+
+                userDao.addUser(admin);
+                System.out.println("User 'admin' created successfully");
+            } else {
+                System.out.println("User 'admin' already exists");
+            }
+        } catch (Exception e) {
+            System.err.println("Error creating users: " + e.getMessage());
         }
-
-
-        if (userDao.findByUsername("admin") == null) {
-            System.out.println("Creating user 'admin'...");
-            Set<Role> adminRoles = new HashSet<>();
-            adminRoles.add(savedRoleUser);
-            adminRoles.add(savedRoleAdmin);
-
-            User admin = new User();
-            admin.setUsername("admin");
-            admin.setPassword(passwordEncoder.encode("admin"));
-            admin.setName("Анна");
-            admin.setAge(30);
-            admin.setGender("Женский");
-            admin.setWork("Менеджер");
-            admin.setRoles(adminRoles);
-
-            userDao.addUser(admin);
-            System.out.println("User 'admin' created");
-        } else {
-            System.out.println("User 'admin' already exists");
-        }
-
-        System.out.println("=== INITIAL DATA CHECK COMPLETE ===");
     }
 }

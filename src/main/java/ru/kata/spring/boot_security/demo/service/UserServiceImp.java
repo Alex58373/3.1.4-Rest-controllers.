@@ -7,15 +7,17 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.kata.spring.boot_security.demo.dao.UserDao;
+import ru.kata.spring.boot_security.demo.dto.UserDTO;
 import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
 
-import java.util.HashSet;
+import javax.persistence.EntityNotFoundException;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
-@Transactional(readOnly = true)
 public class UserServiceImp implements UserService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserServiceImp.class);
@@ -30,101 +32,152 @@ public class UserServiceImp implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<User> listUsers() {
-        logger.info("UserServiceImp: Список всех users");
+        logger.info("Получение списка всех пользователей");
         return userDao.listUsers();
     }
 
     @Override
     @Transactional
-    public void addUserService(User user) {
-        logger.info("UserServiceImp: Сохранение  user: {}", user.getUsername());
+    public UserDTO addUserService(UserDTO userDTO) {
+        validateUserDTO(userDTO, true);
 
-        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
-
-            logger.debug("UserServiceImp: Пароль, закодированный для user: {}", user.getUsername());
+        String username = userDTO.getUsername().trim();
+        if (userDao.findByUsername(username) != null) {
+            throw new RuntimeException("Пользователь с username '" + username + "' уже существует");
         }
+
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(passwordEncoder.encode(userDTO.getPassword()));
+        user.setName(userDTO.getName());
+        user.setAge(userDTO.getAge());
+        user.setGender(userDTO.getGender());
+        user.setWork(userDTO.getWork());
+
+        user.setRoles(getRolesFromIds(userDTO.getRoleIds()));
+
         userDao.addUser(user);
-        logger.info("UserServiceImp: User успешно сохранен: {}", user.getUsername());
+        logger.info("Пользователь создан: {}", username);
+
+        return new UserDTO(user);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User getUserById(Integer id) {
-        logger.info("UserServiceImp: Получение user по id: {}", id);
-        return userDao.getUserById(id);
-    }
+        logger.info("Получение пользователя по id: {}", id);
+        if (id == null) {
+            throw new IllegalArgumentException("ID пользователя не может быть null");
+        }
 
+        User user = userDao.getUserById(id);
+        if (user == null) {
+            throw new EntityNotFoundException("Пользователь с id " + id + " не найден");
+        }
+        return user;
+    }
 
     @Override
     @Transactional
     public void deleteUserById(int id) {
-        logger.info("UserServiceImp: Удадаление user по id: {}", id);
+        logger.info("Удаление пользователя по id: {}", id);
         userDao.deleteUserById(id);
-        logger.info("UserServiceImp: User удален: id={}", id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User findByUsername(String username) {
-        logger.debug("UserServiceImp: Поиск user по username: {}", username);
-        return userDao.findByUsername(username);
+        logger.debug("Поиск пользователя по username: {}", username);
+        if (username == null || username.trim().isEmpty()) {
+            return null;
+        }
+        return userDao.findByUsername(username.trim());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Set<Role> getAllRoles() {
-        logger.debug("UserServiceImp: Получение всех roles");
+        logger.debug("Получение всех ролей");
         return userDao.getAllRoles();
     }
 
     @Override
     @Transactional
-    public void saveUserWithRoles(User user, Set<Integer> roleIds) {
-        logger.info("UserServiceImp: Сохранение user с roles: username={}, roleIds={}",
-                user.getUsername(), roleIds);
-        Set<Role> roles = new HashSet<>();
-        for (Integer roleId : roleIds) {
-            Role role = userDao.findRoleById(roleId);
-            if (role != null) {
-                roles.add(role);
-                logger.debug("UserServiceImp: Добавлена role для user: role={}", role.getName());
-            } else {
-                logger.warn("UserServiceImp: Role с id {} не найдена", roleId);
-            }
-        }
-        user.setRoles(roles);
-        addUserService(user);
-        logger.info("UserServiceImp: User с успешно сохраненными  roles: username={}, roles count={}",
-                user.getUsername(), roles.size());
+    public User updateUserFromDTO(Integer id, UserDTO userDTO) {
+        logger.info("Обновление пользователя: id={}", id);
 
+        validateUserDTO(userDTO, false);
+
+        User existingUser = getUserById(id);
+
+        String newUsername = userDTO.getUsername().trim();
+        if (!existingUser.getUsername().equals(newUsername)) {
+            if (userDao.findByUsername(newUsername) != null) {
+                throw new RuntimeException("Пользователь с username '" + newUsername + "' уже существует");
+            }
+            existingUser.setUsername(newUsername);
+        }
+
+        existingUser.setName(userDTO.getName());
+        existingUser.setAge(userDTO.getAge());
+        existingUser.setGender(userDTO.getGender());
+        existingUser.setWork(userDTO.getWork());
+
+        if (userDTO.getPassword() != null && !userDTO.getPassword().trim().isEmpty()) {
+            existingUser.setPassword(passwordEncoder.encode(userDTO.getPassword()));
+        }
+
+        if (userDTO.getRoleIds() != null && !userDTO.getRoleIds().isEmpty()) {
+            existingUser.setRoles(getRolesFromIds(userDTO.getRoleIds()));
+        }
+
+        userDao.addUser(existingUser);
+        logger.info("Пользователь обновлен: id={}", id);
+
+        return existingUser;
     }
 
-    @Override
-    @Transactional
-    public void updateUserWithRoles(User user, Set<Integer> roleIds) {
-        logger.info("UserServiceImp: Обновление user с roles: id={}, username={}",
-                user.getId(), user.getUsername());
-        Set<Role> roles = new HashSet<>();
-        for (Integer roleId : roleIds) {
-            Role role = userDao.findRoleById(roleId);
-            if (role != null) {
-                roles.add(role);
+    private Set<Role> getRolesFromIds(List<Long> roleIds) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            Role defaultRole = userDao.findRoleByName("ROLE_USER");
+            if (defaultRole == null) {
+                throw new RuntimeException("Роль ROLE_USER не найдена");
             }
-        }
-        user.setRoles(roles);
-
-        if (user.getPassword() == null || user.getPassword().isEmpty()) {
-            User existingUser = getUserById(user.getId());
-            if (existingUser != null) {
-                user.setPassword(existingUser.getPassword());
-                logger.debug("UserServiceImp: Пароль у user: {} не изменён.", user.getUsername());
-            }
-        } else {
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
-            logger.debug("UserServiceImp: Пароль обновлен для user: {}", user.getUsername());
+            return Set.of(defaultRole);
         }
 
-        userDao.addUser(user);
-        logger.info("UserServiceImp: Service: User  успешно обновился: id={}", user.getId());
+        return roleIds.stream()
+                .map(roleId -> userDao.findRoleById(roleId.intValue()))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+    }
+
+    private void validateUserDTO(UserDTO userDTO, boolean isNew) {
+        if (userDTO == null) {
+            throw new IllegalArgumentException("UserDTO не может быть null");
+        }
+
+        String username = userDTO.getUsername();
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("Username обязателен");
+        }
+
+        if (username.trim().length() < 3) {
+            throw new IllegalArgumentException("Username должен быть не менее 3 символов");
+        }
+
+        if (username.trim().length() > 50) {
+            throw new IllegalArgumentException("Username должен быть не более 50 символов");
+        }
+
+        if (isNew && (userDTO.getPassword() == null || userDTO.getPassword().trim().isEmpty())) {
+            throw new IllegalArgumentException("Password обязателен для нового пользователя");
+        }
+
+        if (userDTO.getPassword() != null && userDTO.getPassword().trim().length() < 4) {
+            throw new IllegalArgumentException("Password должен быть не менее 4 символов");
+        }
     }
 }
-
