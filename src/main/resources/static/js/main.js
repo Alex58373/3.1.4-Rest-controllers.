@@ -19,7 +19,6 @@ class UserManagementSPA {
         this.renderRoleCheckboxes('createRolesContainer', []);
     }
 
-    // Общая функция для API запросов с обработкой пустых ответов
     async apiCall(endpoint, options = {}) {
         const response = await fetch(`${this.apiBaseUrl}${endpoint}`, {
             credentials: 'include',
@@ -35,12 +34,10 @@ class UserManagementSPA {
             throw new Error(errorText || `Ошибка ${response.status}`);
         }
 
-        // Проверяем Content-Type для DELETE запросов
         const contentType = response.headers.get('content-type');
         if (contentType && contentType.includes('application/json')) {
             return response.json();
         } else {
-            // Для пустых ответов (например, DELETE)
             const text = await response.text();
             return text || null;
         }
@@ -269,7 +266,6 @@ class UserManagementSPA {
         deleteButton.textContent = 'Deleting...';
 
         try {
-            // DELETE запрос может возвращать пустой ответ
             await this.apiCall(`/admin/users/${userId}`, {
                 method: 'DELETE'
             });
