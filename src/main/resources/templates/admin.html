@@ -7,7 +7,6 @@
 
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
 
     <style>
         body {
@@ -169,9 +168,6 @@
         .users-table tr:hover {
             background-color: #f8f9fa;
         }
-        .role-text:not(:last-child)::after {
-            content: ", ";
-        }
         .btn-edit {
             background-color: #20c997;
             color: white;
@@ -206,6 +202,23 @@
             border-color: #c82333;
             color: white;
         }
+        .btn-save {
+            background-color: #20c997;
+            color: white;
+            border: 1px solid #20c997;
+            padding: 6px 16px;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-save:hover {
+            background-color: #1ba87e;
+            border-color: #1ba87e;
+            color: white;
+        }
         .form-container {
             max-width: 500px;
             margin: 0 auto;
@@ -216,10 +229,6 @@
             color: #555;
             margin-bottom: 8px;
             display: block;
-        }
-        .form-control:focus, .form-select:focus {
-            border-color: #007bff;
-            box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
         }
         .form-container .form-control,
         .form-container .form-select {
@@ -281,14 +290,16 @@
         .tab-content.active {
             display: block;
         }
-        /* Стили для модального окна удаления */
+
+        /* Модальное окно удаления */
+        #deleteUserModal .modal-dialog {
+            max-width: 450px;
+            margin: 1.75rem auto;
+        }
         .delete-modal-container {
-            max-width: 600px;
+            padding: 25px;
             background: white;
-            padding: 30px;
-            border-radius: 10px;
             position: relative;
-            margin: 0 auto;
         }
         .delete-title {
             color: #333;
@@ -304,22 +315,11 @@
             height: 2px;
             background-color: #dee2e6;
         }
-        .delete-warning {
-            background-color: #fff3cd;
-            border: 1px solid #ffeaa7;
-            border-radius: 5px;
-            padding: 15px;
-            margin: 20px 0;
-            text-align: center;
-            color: #856404;
-            font-weight: 500;
-        }
-        .delete-input-container {
-            width: 60%;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+        .delete-input-container,
+        .delete-roles-container {
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto 15px auto;
         }
         .delete-form-label {
             font-weight: 500;
@@ -328,13 +328,14 @@
             text-align: center;
             display: block;
             width: 100%;
+            font-size: 0.9rem;
         }
         .delete-btn-container {
             display: flex;
             justify-content: flex-end;
             gap: 15px;
-            margin-top: 30px;
-            padding-top: 20px;
+            margin-top: 20px;
+            padding-top: 15px;
             position: relative;
         }
         .delete-btn-container::before {
@@ -412,81 +413,16 @@
         }
         .delete-role-checkboxes {
             display: flex;
-            gap: 20px;
+            gap: 10px;
             margin-top: 5px;
             justify-content: center;
-            width: 100%;
-        }
-        .delete-roles-container {
-            width: 60%;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        #deleteUserModal .modal-content {
-            border: none;
-            box-shadow: none;
-            background: transparent;
-        }
-        #deleteUserModal .modal-content {
-            border: none;
-            box-shadow: none;
-            background: transparent;
-        }
-
-        /* ДОБАВИТЬ ЭТИ СТИЛИ СЮДА */
-        #deleteUserModal .modal-dialog {
-            max-width: 450px; /* Уменьшили максимальную ширину */
-            margin: 1.75rem auto;
-        }
-
-        #deleteUserModal .modal-content {
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .delete-modal-container {
-            padding: 25px;
-            background: white;
-            position: relative;
-        }
-
-        .delete-input-container,
-        .delete-roles-container {
-            width: 100%; /* Уменьшили ширину контейнеров */
-            max-width: 350px; /* Ограничили максимальную ширину */
-            margin: 0 auto 15px auto;
-        }
-
-        .delete-btn-container {
-            padding-top: 15px;
-            margin-top: 20px;
-        }
-
-        .delete-role-checkboxes {
-            gap: 10px;
             flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .delete-form-label {
-            font-size: 0.9rem;
-        }
-
-        .delete-warning {
-            padding: 10px 15px;
-            margin: 15px 0;
-            font-size: 0.95rem;
-        }
         }
     </style>
 </head>
 <body>
 <div class="top-header">
-    <div class="text-white" id="currentUserInfo">
-        <!-- Информация загрузится через JS -->
-    </div>
+    <div class="text-white" id="currentUserInfo"></div>
     <div>
         <form th:action="@{/logout}" method="post" class="d-inline">
             <button type="submit" class="logout-button">Logout</button>
@@ -495,7 +431,6 @@
 </div>
 
 <div class="main-container">
-    <!-- Боковое меню -->
     <div class="sidebar">
         <div class="nav-item">
             <a href="/admin" class="nav-link active">Admin</a>
@@ -505,23 +440,19 @@
         </div>
     </div>
 
-    <!-- Основной контент -->
     <div class="content-area">
         <div class="admin-header">
             <h1>Admin panel</h1>
         </div>
 
-        <!-- Вкладки -->
         <div class="section-tabs">
             <button class="tab-button active" onclick="app.showTab('users-table')">Users table</button>
             <button class="tab-button" onclick="app.showTab('new-user')">New User</button>
             <div class="tabs-bottom-border"></div>
         </div>
 
-        <!-- Контейнер для уведомлений -->
         <div id="notificationContainer"></div>
 
-        <!-- Таблица пользователей (вкладка 1) -->
         <div id="users-table" class="tab-content active">
             <div class="users-section">
                 <div class="table-top-area">
@@ -543,16 +474,13 @@
                                 <th>Delete</th>
                             </tr>
                             </thead>
-                            <tbody>
-                            <!-- Данные загрузятся через JS -->
-                            </tbody>
+                            <tbody></tbody>
                         </table>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Форма создания пользователя (вкладка 2) -->
         <div id="new-user" class="tab-content">
             <div class="users-section">
                 <div class="table-top-area">
@@ -560,7 +488,7 @@
                 </div>
                 <div class="table-data-area">
                     <div class="form-container">
-                        <form id="createUserForm" onsubmit="app.createUser(event)">
+                        <form id="createUserForm">
                             <div class="mb-3">
                                 <label class="form-label">Username:</label>
                                 <input type="text" name="username" class="form-control" required/>
@@ -591,9 +519,7 @@
                             </div>
                             <div class="mb-3 roles-section">
                                 <label class="form-label">Roles:</label>
-                                <div id="createRolesContainer">
-                                    <!-- Роли загрузятся через JS -->
-                                </div>
+                                <div id="createRolesContainer"></div>
                             </div>
                             <div class="form-buttons">
                                 <button type="submit" class="btn btn-create">Add new user</button>
@@ -606,12 +532,11 @@
     </div>
 </div>
 
-<!-- Модальное окно редактирования пользователя -->
 <div class="modal fade" id="editUserModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Редактировать пользователя</h5>
+                <h5 class="modal-title">Edit User</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="editUserForm">
@@ -647,29 +572,24 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Roles</label>
-                        <div id="editRolesContainer">
-                            <!-- Чекбоксы загрузятся через JS -->
-                        </div>
+                        <div id="editRolesContainer"></div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-save">Edit</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Модальное окно удаления пользователя -->
 <div class="modal fade" id="deleteUserModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-body p-0">
                 <div class="delete-modal-container">
-                    <button type="button" class="delete-close-icon" data-bs-dismiss="modal" aria-label="Close">
-                        ×
-                    </button>
+                    <button type="button" class="delete-close-icon" data-bs-dismiss="modal" aria-label="Close">×</button>
 
                     <h2 class="delete-title">
                         Delete user
@@ -710,9 +630,7 @@
 
                     <div class="mb-3 delete-roles-container">
                         <label class="delete-form-label">Role</label>
-                        <div id="deleteRolesDisplay" class="delete-role-checkboxes">
-                            <!-- Роли будут загружены через JS -->
-                        </div>
+                        <div id="deleteRolesDisplay" class="delete-role-checkboxes"></div>
                     </div>
 
                     <div class="delete-btn-container">
@@ -725,34 +643,19 @@
     </div>
 </div>
 
-<!-- Подключаем библиотеки -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- Наш JavaScript -->
 <script src="/js/main.js"></script>
 
 <script>
-    // Дополнительные функции для работы с вкладками
     class AdminSPA extends UserManagementSPA {
-        constructor() {
-            super();
-            this.isCreatingUser = false; // Флаг для отслеживания создания пользователя
-        }
-
-        // Показать определенную вкладку
         showTab(tabId) {
-            // Скрыть все вкладки
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
             });
 
-            // Показать выбранную вкладку
             const tab = document.getElementById(tabId);
-            if (tab) {
-                tab.classList.add('active');
-            }
+            if (tab) tab.classList.add('active');
 
-            // Обновить активные кнопки вкладок
             document.querySelectorAll('.tab-button').forEach(button => {
                 if (button.getAttribute('onclick')?.includes(tabId)) {
                     button.classList.add('active');
@@ -767,286 +670,16 @@
                 }
             });
 
-            // Если перешли на вкладку с таблицей, обновить данные
             if (tabId === 'users-table') {
                 this.loadUsers();
-            }
-
-            // Если перешли на вкладку создания пользователя, обновить роли
-            if (tabId === 'new-user') {
+            } else if (tabId === 'new-user') {
                 this.renderRoleCheckboxes('createRolesContainer', []);
-                // Сбрасываем форму при переходе на вкладку
                 document.getElementById('createUserForm')?.reset();
             }
         }
-
-        // Переопределяем создание пользователя для работы с новой формой
-        async createUser(event) {
-            event.preventDefault();
-
-            // Проверяем, не выполняется ли уже создание
-            if (this.isCreatingUser) {
-                console.log('Создание пользователя уже выполняется');
-                return;
-            }
-
-            const form = event.target;
-            const submitButton = form.querySelector('button[type="submit"]');
-
-            // Блокируем кнопку и устанавливаем флаг
-            this.isCreatingUser = true;
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.textContent = 'Creating...';
-                submitButton.classList.add('disabled');
-            }
-
-            const formData = new FormData(form);
-            const selectedRoles = Array.from(
-                document.querySelectorAll('#createRolesContainer input[name="selectedRoles"]:checked')
-            ).map(cb => parseInt(cb.value));
-
-            const userData = {
-                username: formData.get('username'),
-                password: formData.get('password'),
-                name: formData.get('name'),
-                age: formData.get('age') ? parseInt(formData.get('age')) : null,
-                gender: formData.get('gender'),
-                work: formData.get('work'),
-                roleIds: selectedRoles
-            };
-
-            try {
-                const response = await fetch(`${this.apiBaseUrl}/admin/users`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify(userData)
-                });
-
-                if (response.ok) {
-                    // Очистить форму
-                    form.reset();
-                    // Сбросить чекбоксы ролей
-                    this.renderRoleCheckboxes('createRolesContainer', []);
-
-                    // Показать уведомление
-                    this.showNotification('Пользователь успешно создан!', 'success');
-
-                    // Перейти на вкладку с таблицей
-                    this.showTab('users-table');
-
-                    // Обновить таблицу
-                    await this.loadUsers();
-                } else {
-                    const error = await response.text();
-                    this.showNotification(`Ошибка: ${error}`, 'error');
-                }
-            } catch (error) {
-                console.error('Error creating user:', error);
-                this.showNotification('Ошибка при создании пользователя: ' + error.message, 'error');
-            } finally {
-                // Всегда разблокируем кнопку и сбрасываем флаг
-                this.isCreatingUser = false;
-                if (submitButton) {
-                    submitButton.disabled = false;
-                    submitButton.textContent = 'Add new user';
-                    submitButton.classList.remove('disabled');
-                }
-            }
-        }
-
-        // Показать модальное окно удаления с новым дизайном
-        async showDeleteModal(userId) {
-            try {
-                const response = await fetch(`${this.apiBaseUrl}/admin/users/${userId}`, {
-                    credentials: 'include'
-                });
-
-                if (response.ok) {
-                    const user = await response.json();
-
-                    // Заполняем форму данными пользователя
-                    document.getElementById('deleteUserIdDisplay').value = user.id;
-                    document.getElementById('deleteUsernameDisplay').value = user.username;
-                    document.getElementById('deleteNameDisplay').value = user.name || '';
-                    document.getElementById('deleteAgeDisplay').value = user.age || '';
-                    document.getElementById('deleteGenderDisplay').value = user.gender || '';
-                    document.getElementById('deleteWorkDisplay').value = user.work || '';
-
-                    // Сохраняем ID для удаления
-                    document.getElementById('deleteUserId').value = user.id;
-
-                    // Рендерим роли
-                    this.renderDeleteRoles(user.roles);
-
-                    // Показываем модальное окно
-                    const modal = new bootstrap.Modal(document.getElementById('deleteUserModal'));
-                    modal.show();
-                }
-            } catch (error) {
-                console.error('Error loading user for delete:', error);
-                this.showNotification('Ошибка при загрузке данных пользователя', 'error');
-            }
-        }
-
-        // Рендеринг ролей для модального окна удаления
-        renderDeleteRoles(roles) {
-            const container = document.getElementById('deleteRolesDisplay');
-            if (!container) return;
-
-            container.innerHTML = '';
-
-            roles.forEach(role => {
-                const div = document.createElement('div');
-                div.className = 'form-check';
-                div.innerHTML = `
-                    <input class="form-check-input" type="checkbox"
-                           id="delete_role_${role.id}"
-                           checked disabled
-                           style="cursor: default;">
-                    <label class="form-check-label" for="delete_role_${role.id}"
-                           style="cursor: default;">
-                        ${role.name.replace('ROLE_', '')}
-                    </label>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        // Удалить пользователя
-        async deleteUser() {
-            const userId = document.getElementById('deleteUserId').value;
-            const deleteButton = document.getElementById('confirmDeleteBtn');
-
-            // Блокируем кнопку удаления
-            if (deleteButton) {
-                deleteButton.disabled = true;
-                deleteButton.textContent = 'Deleting...';
-            }
-
-            try {
-                const response = await fetch(`${this.apiBaseUrl}/admin/users/${userId}`, {
-                    method: 'DELETE',
-                    credentials: 'include'
-                });
-
-                if (response.ok) {
-                    // Закрываем модальное окно
-                    bootstrap.Modal.getInstance(document.getElementById('deleteUserModal')).hide();
-
-                    // Обновляем таблицу
-                    await this.loadUsers();
-
-                    // Показываем уведомление
-                    this.showNotification('Пользователь успешно удален!', 'success');
-                } else {
-                    const error = await response.text();
-                    this.showNotification(`Ошибка: ${error}`, 'error');
-                }
-            } catch (error) {
-                console.error('Error deleting user:', error);
-                this.showNotification('Ошибка при удалении пользователя: ' + error.message, 'error');
-            } finally {
-                // Разблокируем кнопку
-                if (deleteButton) {
-                    deleteButton.disabled = false;
-                    deleteButton.textContent = 'Delete';
-                }
-            }
-        }
-
-        // Обновить пользователя
-        async updateUser(event) {
-            event.preventDefault();
-
-            const form = event.target;
-            const submitButton = form.querySelector('button[type="submit"]');
-
-            // Блокируем кнопку
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.textContent = 'Saving...';
-            }
-
-            const userId = document.getElementById('editUserId').value;
-            const formData = new FormData(form);
-            const selectedRoles = Array.from(
-                document.querySelectorAll('#editRolesContainer input[name="selectedRoles"]:checked')
-            ).map(cb => parseInt(cb.value));
-
-            const userData = {
-                username: formData.get('username'),
-                password: formData.get('password') || null,
-                name: formData.get('name'),
-                age: formData.get('age') ? parseInt(formData.get('age')) : null,
-                gender: formData.get('gender'),
-                work: formData.get('work'),
-                roleIds: selectedRoles
-            };
-
-            try {
-                const response = await fetch(`${this.apiBaseUrl}/admin/users/${userId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify(userData)
-                });
-
-                if (response.ok) {
-                    // Закрываем модальное окно
-                    bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
-
-                    // Обновляем таблицу
-                    await this.loadUsers();
-
-                    // Показываем уведомление
-                    this.showNotification('Пользователь успешно обновлен!', 'success');
-                } else {
-                    const error = await response.text();
-                    this.showNotification(`Ошибка: ${error}`, 'error');
-                }
-            } catch (error) {
-                console.error('Error updating user:', error);
-                this.showNotification('Ошибка при обновлении пользователя: ' + error.message, 'error');
-            } finally {
-                // Разблокируем кнопку
-                if (submitButton) {
-                    submitButton.disabled = false;
-                    submitButton.textContent = 'Сохранить';
-                }
-            }
-        }
-
-        // Настройка обработчиков событий
-        setupEventListeners() {
-            super.setupEventListeners();
-
-            // Добавляем обработчик для предотвращения двойного клика
-            document.getElementById('createUserForm')?.addEventListener('submit', (e) => {
-                this.createUser(e);
-            });
-
-            // Редактирование пользователя
-            document.getElementById('editUserForm')?.addEventListener('submit', (e) => {
-                this.updateUser(e);
-            });
-
-            // Удаление пользователя
-            document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
-                this.deleteUser();
-            });
-        }
     }
 
-    // Инициализация приложения
     const app = new AdminSPA();
-
-    // Экспортируем для глобального доступа
     window.app = app;
 </script>
 </body>

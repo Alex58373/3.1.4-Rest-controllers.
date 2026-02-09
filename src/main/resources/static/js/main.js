@@ -19,7 +19,7 @@ class UserManagementSPA {
         this.renderRoleCheckboxes('createRolesContainer', []);
     }
 
-    // Общая функция для API запросов
+    // Общая функция для API запросов с обработкой пустых ответов
     async apiCall(endpoint, options = {}) {
         const response = await fetch(`${this.apiBaseUrl}${endpoint}`, {
             credentials: 'include',
@@ -31,11 +31,19 @@ class UserManagementSPA {
         });
 
         if (!response.ok) {
-            const error = await response.text();
-            throw new Error(error || 'Ошибка сервера');
+            const errorText = await response.text();
+            throw new Error(errorText || `Ошибка ${response.status}`);
         }
 
-        return response.json();
+        // Проверяем Content-Type для DELETE запросов
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+            return response.json();
+        } else {
+            // Для пустых ответов (например, DELETE)
+            const text = await response.text();
+            return text || null;
+        }
     }
 
     async loadCurrentUser() {
@@ -52,6 +60,7 @@ class UserManagementSPA {
             this.renderUsersTable();
         } catch (error) {
             console.error('Error loading users:', error);
+            this.showNotification('Ошибка при загрузке пользователей', 'error');
         }
     }
 
@@ -60,6 +69,7 @@ class UserManagementSPA {
             this.roles = await this.apiCall('/admin/roles');
         } catch (error) {
             console.error('Error loading roles:', error);
+            this.showNotification('Ошибка при загрузке ролей', 'error');
         }
     }
 
@@ -98,7 +108,8 @@ class UserManagementSPA {
             document.getElementById('editWork').value = user.work || '';
             document.getElementById('editPassword').value = '';
 
-            this.renderRoleCheckboxes('editRolesContainer', user.roles.map(r => r.id));
+            const roleIds = user.roles.map(r => r.id);
+            this.renderRoleCheckboxes('editRolesContainer', roleIds);
 
             new bootstrap.Modal(document.getElementById('editUserModal')).show();
         } catch (error) {
@@ -246,7 +257,7 @@ class UserManagementSPA {
             this.showNotification(`Ошибка: ${error.message}`, 'error');
         } finally {
             submitButton.disabled = false;
-            submitButton.textContent = 'Сохранить';
+            submitButton.textContent = 'Edit';
         }
     }
 
@@ -258,6 +269,7 @@ class UserManagementSPA {
         deleteButton.textContent = 'Deleting...';
 
         try {
+            // DELETE запрос может возвращать пустой ответ
             await this.apiCall(`/admin/users/${userId}`, {
                 method: 'DELETE'
             });
@@ -276,7 +288,6 @@ class UserManagementSPA {
     }
 
     setupEventListeners() {
-
         document.getElementById('createUserForm')?.addEventListener('submit',
             (e) => this.createUser(e));
 
